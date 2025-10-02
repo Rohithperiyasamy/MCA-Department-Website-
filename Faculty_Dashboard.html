@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Dashboard - MCA Dept</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-sans">
+
+  <!-- Header -->
+  <header class="bg-blue-700 text-white shadow-md p-4">
+    <h1 class="text-2xl font-bold text-center">Faculty Dashboard</h1>
+  </header>
+
+  <!-- Upload Form -->
+  <main class="p-6 max-w-xl mx-auto">
+    <h2 class="text-lg font-semibold mb-4 text-gray-700">Upload Resource</h2>
+
+    <form id="uploadForm" class="bg-white p-6 rounded-2xl shadow-lg mb-8">
+      <label class="block mb-2 font-medium text-gray-600">Resource Title</label>
+      <input type="text" id="title" class="w-full p-2 border rounded-lg mb-4" placeholder="e.g. Data Mining Notes" required>
+
+      <label class="block mb-2 font-medium text-gray-600">Choose File</label>
+      <input type="file" id="fileInput" class="w-full p-2 border rounded-lg mb-4" required>
+
+      <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-800">
+        Upload
+      </button>
+    </form>
+
+    <!-- Uploaded Resources List -->
+    <section>
+      <h2 class="text-lg font-semibold mb-4 text-gray-700">Uploaded Resources</h2>
+      <div id="resourceList" class="space-y-4">
+        <!-- Resource items will appear here -->
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Load existing resources on page load
+    function loadResources() {
+      let resources = JSON.parse(localStorage.getItem("resources")) || [];
+      let container = document.getElementById("resourceList");
+      container.innerHTML = "";
+
+      if (resources.length === 0) {
+        container.innerHTML = "<p class='text-gray-600'>No resources uploaded yet.</p>";
+        return;
+      }
+
+      resources.forEach((res, index) => {
+        let item = document.createElement("div");
+        item.className = "bg-white shadow p-4 rounded-lg flex justify-between items-center";
+
+        item.innerHTML = `
+          <div>
+            <h3 class="font-bold text-blue-700">${res.title}</h3>
+            <p class="text-sm text-gray-600">${res.name} | Uploaded on ${res.date}</p>
+          </div>
+          <button onclick="deleteResource(${index})" class="bg-red-600 text-white px-4 py-1 rounded-lg hover:bg-red-800">
+            Delete
+          </button>
+        `;
+
+        container.appendChild(item);
+      });
+    }
+
+    // Delete resource by index
+    function deleteResource(index) {
+      let resources = JSON.parse(localStorage.getItem("resources")) || [];
+      resources.splice(index, 1); // remove selected resource
+      localStorage.setItem("resources", JSON.stringify(resources));
+      loadResources(); // refresh list
+      alert("Resource deleted successfully!");
+    }
+
+    // Handle new upload
+    document.getElementById("uploadForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      let title = document.getElementById("title").value;
+      let fileInput = document.getElementById("fileInput").files[0];
+
+      if (!fileInput) {
+        alert("Please select a file!");
+        return;
+      }
+
+      let reader = new FileReader();
+      reader.onload = function(event) {
+        let fileData = event.target.result;
+
+        let resources = JSON.parse(localStorage.getItem("resources")) || [];
+
+        resources.push({
+          title: title,
+          name: fileInput.name,
+          data: fileData,
+          date: new Date().toLocaleDateString()
+        });
+
+        localStorage.setItem("resources", JSON.stringify(resources));
+
+        alert("Resource uploaded successfully!");
+        document.getElementById("uploadForm").reset();
+        loadResources(); // reload after upload
+      };
+
+      reader.readAsDataURL(fileInput);
+    });
+
+    // Load resources when page loads
+    window.onload = loadResources;
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Resources - MCA Dept</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-sans">
+
+  <!-- Header -->
+  <header class="bg-blue-700 text-white shadow-md p-4">
+    <h1 class="text-2xl font-bold text-center">MCA Department - Student Resources</h1>
+  </header>
+
+  <!-- Resources Section -->
+  <main class="p-6">
+    <h2 class="text-xl font-semibold mb-4 text-gray-700">Available Resources</h2>
+
+    <div id="resourceList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Dynamic resource cards will appear here -->
+    </div>
+  </main>
+  <!-- Notice Board Section -->
+  <section id="notice" class="bg-green-50">
+    <div class="container mx-auto px-6">
+      <h3 class="text-3xl font-bold text-center mb-8">📌 Notice Board</h3>
+      <div class="bg-white shadow-xl rounded-2xl p-6 max-w-2xl mx-auto border-t-4 border-blue-600">
+        <ul id="notice-board" class="list-disc pl-6 text-gray-700 space-y-3">
+          <li><span class="font-semibold">Unit Test</span> – 20th September 2025</li>
+          <li><span class="font-semibold">Seminar on Artificial Intelligence</span> – 25th September 2025</li>
+          <li><span class="font-semibold">Project Submission Deadline</span> – 5th October 2025</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white text-center p-3 mt-6">
+    <p>&copy; 2025 MCA Department. All rights reserved.</p>
+  </footer>
+
+ <script>
+  function loadResources() {
+    let resources = JSON.parse(localStorage.getItem("resources")) || [];
+    let container = document.getElementById("resourceList");
+    container.innerHTML = "";
+
+    if (resources.length === 0) {
+      container.innerHTML = "<p class='text-gray-600'>No resources uploaded yet.</p>";
+      return;
+    }
+
+    resources.forEach(res => {
+      let card = `
+        <div class="bg-white shadow-lg rounded-2xl p-5 hover:shadow-xl transition">
+          <h3 class="text-lg font-bold text-blue-700">${res.title}</h3>
+          <p class="text-gray-600 text-sm mt-2">Uploaded on ${res.date}</p>
+          <p class="text-gray-500 text-sm mt-1">${res.name}</p>
+          <div class="mt-4 flex gap-3">
+            <a href="${res.data}" target="_blank" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-800">View</a>
+            <a href="${res.data}" download="${res.name}" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-800">Download</a>
+          </div>
+        </div>
+      `;
+      container.innerHTML += card;
+    });
+  }
+
+  window.onload = loadResources;
+</script>
+
+
+</body>
+</html>

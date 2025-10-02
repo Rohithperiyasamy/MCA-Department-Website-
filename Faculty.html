@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Login - MCA Department</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+  <div class="bg-white shadow-lg rounded-lg p-8 w-96">
+    <h2 class="text-2xl font-bold text-center text-blue-600 mb-6">Faculty Login</h2>
+
+    <form id="facultyLoginForm" class="space-y-4">
+      <div>
+        <label class="block text-gray-700">Username</label>
+        <input type="text" id="facultyUser" class="w-full border rounded px-3 py-2" required>
+      </div>
+      <div>
+        <label class="block text-gray-700">Password</label>
+        <input type="password" id="facultyPass" class="w-full border rounded px-3 py-2" required>
+      </div>
+      <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Login</button>
+      <p id="faculty-error" class="text-red-500 text-sm text-center mt-2"></p>
+    </form>
+  </div>
+
+  <!-- ✅ Inline JS (no src here) -->
+  <script>
+    // ---------------- Faculty Login ----------------
+    const facultyCreds = { username: "faculty", password: "MCA" };
+
+    document.getElementById("facultyLoginForm")?.addEventListener("submit", function(e) {
+      e.preventDefault();
+      let user = document.getElementById("facultyUser").value;
+      let pass = document.getElementById("facultyPass").value;
+
+      if (user === facultyCreds.username && pass === facultyCreds.password) {
+        localStorage.setItem("facultyLoggedIn", "true");
+        window.location.href = "Faculty_Dashboard.html";
+      } else {
+        document.getElementById("faculty-error").innerText = "Invalid Faculty Credentials!";
+      }
+    });
+
+    // ---------------- Protect Faculty Dashboard ----------------
+    if (window.location.pathname.includes("Faculty_Dashboard.html")) {
+      if (localStorage.getItem("facultyLoggedIn") !== "true") {
+        window.location.href = "Faculty.html";
+      }
+    }
+
+    // ---------------- Faculty Logout ----------------
+    function logoutFaculty() {
+      localStorage.removeItem("facultyLoggedIn");
+      window.location.href = "Faculty.html";
+    }
+
+    // ---------------- Upload Simulation ----------------
+    document.getElementById("uploadForm")?.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      let subject = document.getElementById("subject").value;
+      let fileInput = document.getElementById("fileInput");
+      let file = fileInput.files[0];
+
+      if (file) {
+        let list = document.getElementById("uploadedList");
+        let li = document.createElement("li");
+        li.innerHTML = `<strong>${subject}</strong> - ${file.name}`;
+        list.appendChild(li);
+
+        // Reset form
+        document.getElementById("uploadForm").reset();
+      }
+    });
+  </script>
+</body>
+</html>
